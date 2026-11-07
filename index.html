@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEARD: Evaluating What Voice Agents Say and How They Say It</title>
+<meta name="description" content="HEARD is a benchmark for spoken empathy: what voice agents say to a client in a real motivational-interviewing session, and how they say it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#top">HEARD</a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#overview">Overview</a>
+    <a href="#results">Results</a>
+    <a href="#explore">Replies</a>
+    <a href="#listen">Listen</a>
+    <a href="#tone">Client tone</a>
+    <a href="#behaviour">Behaviour</a>
+    <a href="#agreement">Human agreement</a>
+    <a href="#cite">Cite</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- ───────────────────────── hero ───────────────────────── -->
+<section class="hero">
+  <div class="wrap">
+    <h1>HEARD: Evaluating What Voice Agents Say and How They Say It</h1>
+    <div class="buttons">
+      <a class="btn disabled" aria-disabled="true" title="Available after review">Paper</a>
+      <a class="btn disabled" aria-disabled="true" title="Available after review">Code</a>
+      <a class="btn" href="#cite">Cite</a>
+    </div>
+    <p class="lede">A voice agent can choose supportive words and still say them poorly, and a convincing voice does not show
+      that a reply understood the speaker. HEARD scores voice agents at real moments from recorded counselling
+      sessions, separately on <strong>what they say</strong> and <strong>how they say it</strong>.</p>
+  </div>
+</section>
+
+<!-- ───────────────────────── overview ───────────────────────── -->
+<section id="overview" class="section">
+  <div class="wrap">
+    <h2>How does HEARD evaluate voice agents?</h2>
+    <p class="section-lede">Each instance is a moment from a recorded motivational-interviewing demonstration: at least four
+      earlier turns, the client's last turn (with its original audio) and what the human therapist actually said next.</p>
+    <figure class="figure">
+      <img src="assets/img/overview.png" alt="HEARD overview: an instance with earlier turns, the client turn and the therapist reply feeds two tracks. In the content track each system writes its own reply to the same context; in the delivery track each system speaks the same therapist reply. A two-stage LLM judge extracts evidence, compares pairs and ranks systems on four content aspects and two delivery aspects." loading="lazy">
+    </figure>
+    <div class="cards three">
+      <div class="card tint-blue">
+        <h3><span class="dot dot-content"></span>Content track</h3>
+        <p>The dialogue is fixed and every system writes its own reply, so only <em>what is said</em> varies.
+          Speech-to-speech models hear the client's turn as audio; text LLMs read its transcript.</p>
+      </div>
+      <div class="card tint-purple">
+        <h3><span class="dot dot-delivery"></span>Delivery track</h3>
+        <p>The words are fixed (the human therapist's line) and every system speaks them, so only <em>how it is said</em>
+          varies. TTS systems run with and without the conversation as context.</p>
+      </div>
+      <div class="card tint-green">
+        <h3><span class="dot dot-judge"></span>Two-stage judge</h3>
+        <p>Gemini 3.1 Pro first extracts evidence from each response alone, then compares pairs over that evidence.
+          Bradley–Terry ratings rank the systems per aspect, validated against counselling-experienced raters.</p>
+      </div>
+    </div>
+
+    <h3 class="sub">Key findings</h3>
+    <div class="cards two findings">
+      <div class="card finding tint-blue">
+        <h3>Models out-explore the therapist but produce weaker spoken turns</h3>
+        <p>Every model rates above the therapist on understanding, and six of eight do on exploration. On turn-form the
+          ordering largely reverses: Gemini 3.8 Live ranks first, the therapist second and Claude Opus 5.5 last.</p>
+      </div>
+      <div class="card finding tint-green">
+        <h3>Model replies pack in more behaviours and stock phrases</h3>
+        <p>Therapist replies contain 1.5 distinct behaviour types on average, against 1.9–3.7 for models. “That makes
+          sense” appears in up to 38% of a model's replies against under 1% of the therapist's.</p>
+      </div>
+      <div class="card finding tint-purple">
+        <h3>With wording fixed, context-aware TTS gives the best voice</h3>
+        <p>Context-aware Gemini TTS receives the highest model ratings on both delivery questions, within a point of the
+          recorded therapist. No speech-to-speech system reaches the top three on either question.</p>
+      </div>
+      <div class="card finding tint-teal">
+        <h3>Speech-to-speech models barely respond to how the client sounds</h3>
+        <p>Re-voicing the client's turn calm and then extremely distressed, with identical words, changes neither delivery
+          (all 44 acoustic shifts |d<sub>z</sub>| ≤ 0.16) nor content: the judge finds no difference on any question.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── results ───────────────────────── -->
+<section id="results" class="section tint">
+  <div class="wrap">
+    <h2>How do the systems compare with a human therapist?</h2>
+    <p class="section-lede">Ratings on an Elo-style scale (1500 + 400 log<sub>10</sub> strength) from a graded Bradley–Terry fit over all
+      pairwise comparisons; bars are 95% intervals from 2,000 bootstrap resamples over instances. A 100-point gap means the
+      higher system takes about 64% of the credit head-to-head.</p>
+
+    <div class="tabs" role="tablist" id="qTabs"></div>
+    <p class="q-desc" id="qDesc"></p>
+    <div class="legend" id="typeLegend"></div>
+    <div class="chart" id="rankChart" aria-live="polite"></div>
+
+
+    <h3 class="sub">Does giving TTS the conversation help?</h3>
+    <p>The two TTS backbones that accept delivery instructions ran twice on the same line: once with only the line, once with
+      the conversation and the client's last turn as an unspoken direction.</p>
+    <div class="chart small" id="contextChart"></div>
+  </div>
+</section>
+
+<!-- ───────────────────────── explore replies ───────────────────────── -->
+<section id="explore" class="section">
+  <div class="wrap">
+    <h2>What do the systems actually say?</h2>
+    <p class="section-lede">Every system's reply at five moments from the benchmark, with each utterance coded using the Motivational
+      Interviewing Skill Code (MISC). Pick two systems to see how the judge compared them and why.</p>
+
+    <div class="picker">
+      <select id="instSelect" aria-label="Choose a moment"></select>
+    </div>
+
+    <div id="instView" class="inst"></div>
+  </div>
+</section>
+
+<!-- ───────────────────────── listen ───────────────────────── -->
+<section id="listen" class="section tint">
+  <div class="wrap">
+    <h2>How do the voices differ when the words are the same?</h2>
+    <p class="section-lede">In the delivery track every system speaks the human therapist's exact line, so any difference is delivery.
+      Choose a moment, play the renditions, and compare two of them with the judge.</p>
+    <div class="picker">
+      <select id="delSelect" aria-label="Choose a delivery example"></select>
+    </div>
+    <div id="delView"></div>
+  </div>
+</section>
+
+<!-- ───────────────────────── client tone ───────────────────────── -->
+<section id="tone" class="section">
+  <div class="wrap">
+    <h2>Do speech-to-speech models respond to how the client sounds?</h2>
+    <p class="section-lede">S2S models hear the client's turn as audio, and both prompts ask them to listen to its tone. To test
+      whether they do, we re-voiced every client turn twice with <b>identical words</b>, once calm and neutral and once extremely
+      distressed, and re-ran four S2S models with only the client audio changed.</p>
+    <div class="cards three">
+      <div class="card tint-blue"><h3>The two client voices differ clearly</h3>
+        <p>Gemini 3.1 Pro judged the distressed clip more distressed in all 430 side-by-side rankings; it is slower, more paused
+          and about 4 semitones higher.</p></div>
+      <div class="card tint-purple"><h3>Delivery does not change</h3>
+        <p>Voicing the same therapist line, no model shifts its tempo, pitch, loudness or voice quality: all 44 changes are small
+          (|d<sub>z</sub>| ≤ 0.16) and none survives correction.</p></div>
+      <div class="card tint-green"><h3>Content barely changes</h3>
+        <p>The content judge finds no difference between a model's replies to the two clients on any question (16 of 16 tests
+          non-significant).</p></div>
+    </div>
+
+    <h3 class="sub">Hear it</h3>
+    <p class="hint">Play the neutral and the distressed client, then read and hear what each model said back: its two replies stay close in wording and length.</p>
+    <div class="picker"><select id="toneSelect" aria-label="Choose an example"></select></div>
+    <div id="toneView"></div>
+  </div>
+</section>
+
+<!-- ───────────────────────── behaviour ───────────────────────── -->
+<section id="behaviour" class="section tint">
+  <div class="wrap">
+    <h2>Why do models out-score the therapist but form weaker spoken turns?</h2>
+    <p class="section-lede">Coding every reply with the Motivational Interviewing Skill Code (MISC) shows that models pack more kinds of support into
+      one turn, which earns credit on understanding and exploration but crowds the turn.</p>
+
+    <h3 class="sub">MISC behaviour codes by system</h3>
+    <p class="hint">Percentage of each system's 215 replies containing each code. Bold and outlined: each system's most frequent code. Hover a cell for details.</p>
+    <div class="chart" id="miscChart"></div>
+    <p class="hint" id="miscTypes"></p>
+
+    <div>
+      <div>
+        <h3 class="sub">Reply length</h3>
+        <p class="hint">Words per reply: dot = median, bar = interquartile range, line = full range.</p>
+        <div class="chart" id="lengthChart"></div>
+      </div>
+      <div>
+        <h3 class="sub">Replies starting with the top opener</h3>
+        <p class="hint">Share of each system's replies that begin with its own most frequent opening (after fillers). Hover to see the opener.</p>
+        <div class="chart" id="openerChart"></div>
+      </div>
+    </div>
+
+    <h3 class="sub">Stock empathy phrases</h3>
+    <p class="hint">Percentage of each system's replies containing each phrase family (shown if any system uses it in at least 5% of replies).</p>
+    <div class="chart" id="stockChart"></div>
+  </div>
+</section>
+
+<!-- ───────────────────────── agreement ───────────────────────── -->
+<section id="agreement" class="section">
+  <div class="wrap">
+    <h2>Does the judge agree with people?</h2>
+    <p class="section-lede">Two raters per track, each with psychology and counselling experience, scored the same 100 comparisons
+      sampled from the judge's run. Agreement is ordinal Gwet's AC2. Content agreement sits close to a second trained rater;
+      delivery is hard for humans and the judge alike.</p>
+    <div class="legend" id="agreeLegend"></div>
+    <div class="chart" id="agreeChart"></div>
+  </div>
+</section>
+
+<!-- ───────────────────────── citation ───────────────────────── -->
+<section id="cite" class="section tint">
+  <div class="wrap">
+    <h2>Citation</h2>
+    <pre class="bibtex" id="bibtex">@inproceedings{heard2026,
+  title     = {{HEARD}: Evaluating What Voice Agents Say and How They Say It},
+  author    = {Anonymous},
+  booktitle = {Under review},
+  year      = {2026}
+}</pre>
+    <button class="btn small" id="copyBib" type="button">Copy BibTeX</button>
+  </div>
+</section>
+
+</main>
+
+
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>
