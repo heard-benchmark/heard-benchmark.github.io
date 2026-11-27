@@ -1,0 +1,297 @@
+{
+ "panels": [
+  {
+   "id": "content_s2s",
+   "tab": "Content: speech-to-speech",
+   "target": 1.0,
+   "target_label": "1 s to first audio",
+   "track": "content",
+   "desc": "End of the client's speech to the first audible reply, for speech-to-speech models on the content track."
+  },
+  {
+   "id": "content_text",
+   "tab": "Content: text models",
+   "target": 0.5,
+   "target_label": "500 ms to first token",
+   "track": "content",
+   "desc": "Time to first token for text models. This is a component latency: a voice system built on a text model would add speech recognition before it and speech synthesis after it, so these times are not comparable with the other panels."
+  },
+  {
+   "id": "delivery",
+   "tab": "Delivery",
+   "target": 1.0,
+   "target_label": "1 s to first audio",
+   "track": "delivery",
+   "desc": "End of the input to the first audible speech of the line: the client clip for speech-to-speech models, the line for TTS (synthesis only)."
+  }
+ ],
+ "rows": {
+  "content_s2s": [
+   {
+    "system": "qwen3_omni",
+    "label": "Qwen3-Omni-30B",
+    "type": "s2s",
+    "clock": "client",
+    "median": 0.283,
+    "q1": 0.272,
+    "q3": 0.296,
+    "p90": 0.312,
+    "n": 215,
+    "pooled": 1505,
+    "note": "Local GPUs, no network. Receives the whole clip when the client finishes; streams its audio."
+   },
+   {
+    "system": "gpt_realtime_21",
+    "label": "GPT-Realtime-2.1",
+    "type": "s2s",
+    "clock": "client",
+    "median": 0.913,
+    "q1": 0.79,
+    "q3": 1.065,
+    "p90": 1.247,
+    "n": 215,
+    "pooled": 1479,
+    "note": ""
+   },
+   {
+    "system": "minicpm_o",
+    "label": "MiniCPM-o 4.5",
+    "type": "s2s",
+    "clock": "client",
+    "median": 0.958,
+    "q1": 0.95,
+    "q3": 0.994,
+    "p90": 1.187,
+    "n": 215,
+    "pooled": 1467,
+    "note": "Local GPU, no network. Takes in the clip as it is spoken; streams its audio."
+   },
+   {
+    "system": "gemini38_live",
+    "label": "Gemini 3.8 Live",
+    "type": "s2s",
+    "clock": "client",
+    "median": 1.031,
+    "q1": 0.93,
+    "q3": 1.167,
+    "p90": 1.326,
+    "n": 215,
+    "pooled": 1483,
+    "note": ""
+   },
+   {
+    "system": "gpt_live_1",
+    "label": "GPT-Live-1",
+    "type": "s2s",
+    "clock": "client",
+    "median": 1.113,
+    "q1": 0.863,
+    "q3": 1.378,
+    "p90": 1.681,
+    "n": 214,
+    "pooled": 1511,
+    "note": "Full duplex: chooses its own moment to speak, sometimes before the client finishes (kept as negative times). Did not reply to one instance. Started early in 6.1% of content calls and 5.5% of delivery calls."
+   }
+  ],
+  "content_text": [
+   {
+    "system": "polaris6",
+    "label": "Polaris 6",
+    "type": "text",
+    "clock": "request",
+    "median": 0.278,
+    "q1": null,
+    "q3": null,
+    "p90": null,
+    "n": null,
+    "pooled": 1531,
+    "note": ""
+   },
+   {
+    "system": "gpt6_text",
+    "label": "GPT-6 Astra",
+    "type": "text",
+    "clock": "request",
+    "median": 1.341,
+    "q1": 1.177,
+    "q3": 1.625,
+    "p90": 2.409,
+    "n": 215,
+    "pooled": 1531,
+    "note": ""
+   },
+   {
+    "system": "claude_opus55_text",
+    "label": "Claude Opus 5.5",
+    "type": "text",
+    "clock": "request",
+    "median": 1.489,
+    "q1": 1.183,
+    "q3": 1.787,
+    "p90": 2.244,
+    "n": 215,
+    "pooled": 1519,
+    "note": ""
+   },
+   {
+    "system": "gemini31pro_text",
+    "label": "Gemini 3.1 Pro",
+    "type": "text",
+    "clock": "request",
+    "median": 8.924,
+    "q1": 7.856,
+    "q3": 9.907,
+    "p90": 11.288,
+    "n": 215,
+    "pooled": 1506,
+    "note": "Medium reasoning effort; thinking time counts."
+   }
+  ],
+  "delivery": [
+   {
+    "system": "qwen3_omni",
+    "label": "Qwen3-Omni-30B",
+    "type": "s2s",
+    "clock": "client",
+    "median": 0.291,
+    "q1": 0.28,
+    "q3": 0.309,
+    "p90": 0.325,
+    "n": 202,
+    "pooled": 1476,
+    "note": "Local GPUs, no network. Receives the whole clip when the client finishes; streams its audio."
+   },
+   {
+    "system": "polaris6",
+    "label": "Polaris 6",
+    "type": "tts",
+    "clock": "line",
+    "median": 0.466,
+    "q1": 0.423,
+    "q3": 0.51,
+    "p90": 0.568,
+    "n": 202,
+    "pooled": 1513,
+    "note": ""
+   },
+   {
+    "system": "gpt4o_mini_tts",
+    "label": "GPT-4o-mini-TTS",
+    "type": "tts",
+    "clock": "line",
+    "median": 0.517,
+    "q1": 0.435,
+    "q3": 0.654,
+    "p90": 0.996,
+    "n": 202,
+    "pooled": 1482,
+    "note": ""
+   },
+   {
+    "system": "gpt4o_mini_tts_ctx",
+    "label": "GPT-4o-mini-TTS (contextual)",
+    "type": "tts",
+    "clock": "line",
+    "median": 0.558,
+    "q1": 0.481,
+    "q3": 0.847,
+    "p90": 1.152,
+    "n": 202,
+    "pooled": 1485,
+    "note": ""
+   },
+   {
+    "system": "eleven_v4",
+    "label": "ElevenLabs Eleven v4",
+    "type": "tts",
+    "clock": "line",
+    "median": 0.647,
+    "q1": 0.606,
+    "q3": 0.687,
+    "p90": 0.737,
+    "n": 202,
+    "pooled": 1505,
+    "note": ""
+   },
+   {
+    "system": "gemini38_tts",
+    "label": "Gemini 3.8 TTS",
+    "type": "tts",
+    "clock": "line",
+    "median": 0.754,
+    "q1": 0.666,
+    "q3": 0.854,
+    "p90": 0.934,
+    "n": 202,
+    "pooled": 1516,
+    "note": ""
+   },
+   {
+    "system": "gemini38_tts_ctx",
+    "label": "Gemini 3.8 TTS (contextual)",
+    "type": "tts",
+    "clock": "line",
+    "median": 0.783,
+    "q1": 0.7,
+    "q3": 0.866,
+    "p90": 0.942,
+    "n": 202,
+    "pooled": 1525,
+    "note": ""
+   },
+   {
+    "system": "gpt_realtime_21",
+    "label": "GPT-Realtime-2.1",
+    "type": "s2s",
+    "clock": "client",
+    "median": 0.897,
+    "q1": 0.799,
+    "q3": 1.097,
+    "p90": 1.328,
+    "n": 202,
+    "pooled": 1502,
+    "note": "Timed to its spoken line, not to the brief preamble it sometimes adds first."
+   },
+   {
+    "system": "gemini38_live",
+    "label": "Gemini 3.8 Live",
+    "type": "s2s",
+    "clock": "client",
+    "median": 0.943,
+    "q1": 0.861,
+    "q3": 1.045,
+    "p90": 1.141,
+    "n": 202,
+    "pooled": 1497,
+    "note": ""
+   },
+   {
+    "system": "minicpm_o",
+    "label": "MiniCPM-o 4.5",
+    "type": "s2s",
+    "clock": "client",
+    "median": 0.972,
+    "q1": 0.952,
+    "q3": 1.153,
+    "p90": 1.24,
+    "n": 202,
+    "pooled": 1481,
+    "note": "Local GPU, no network. Takes in the clip as it is spoken; streams its audio."
+   },
+   {
+    "system": "gpt_live_1",
+    "label": "GPT-Live-1",
+    "type": "s2s",
+    "clock": "client",
+    "median": 1.181,
+    "q1": 0.983,
+    "q3": 1.459,
+    "p90": 1.797,
+    "n": 201,
+    "pooled": 1495,
+    "note": "Full duplex: chooses its own moment to speak, sometimes before the client finishes (kept as negative times). Did not reply to one instance. Started early in 6.1% of content calls and 5.5% of delivery calls."
+   }
+  ]
+ },
+ "rating_note": "Rating is the track's pooled rating, from one Bradley–Terry fit over all of its reported questions."
+}

@@ -245,3 +245,22 @@ h3.sub { position: relative; margin: 64px 0 12px; padding: 28px 0 0 0; font-size
 /* section headings stand out more */
 h2 { font-size: clamp(30px, 4.6vw, 44px); font-weight: 800; letter-spacing: -.02em; line-height: 1.12; margin: 0 0 16px; color: #0b0b0b; }
 .section-lede { font-size: 17px; }
+
+/* key findings: Polaris 6 card spans the row */
+:root { --tint-amber: #fdf6e7; }
+.card.tint-amber { background: var(--tint-amber); border-color: #f0dfb5; }
+.cards > .wide { grid-column: 1 / -1; }
+
+/* latency */
+.chart .polaris-band { fill: var(--tint-amber); }
+.chart .colhead { fill: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+.chart .axis-note { fill: var(--muted); font-size: 11px; }
+.tooltip .tip-note { color: var(--muted); }
+.lat-notes { margin-top: 20px; }
+.lat-notes h3 { font-size: 15px; margin: 0 0 6px; }
+.lat-notes p { font-size: 14px; }
+
+/* rating groups and Polaris 6 */
+.chart .group-sep { stroke: var(--line); }
+.chart .group-lab { fill: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.reply.polaris { border-color: #e9cf8f; background: var(--tint-amber); }

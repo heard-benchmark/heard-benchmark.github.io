@@ -59,6 +59,8 @@ function marker(type, cx, cy, size = 5) {
 
 let META, RANK, MISC, STYLE, INDEX, DELIV;
 const label = (k) => (META.systems[k] || {}).label || k;
+const qmeta = (q) => META.questions[q] || META.pooled[q];
+const lit = (k) => !!(META.systems[k] || {}).highlight;
 const stype = (k) => (META.systems[k] || {}).type || "s2s";
 function relabel(text) {           // judge reasoning names systems by key; show their labels
   const keys = Object.keys(META.systems).sort((a, b) => b.length - a.length);
@@ -75,11 +77,11 @@ function legendTypes(el, types) {
 }
 function rankChart(el, q) {
   const rows = [...RANK[q]].sort((a, b) => b.rating - a.rating);
-  const W = 760, L = 230, R = 64, rowH = 30, top = 10, H = top + rows.length * rowH + 34;
+  const W = 760, L = 280, R = 64, rowH = 30, top = 10, H = top + rows.length * rowH + 34;
   const lo = Math.min(...rows.map((r) => r.ci[0])), hi = Math.max(...rows.map((r) => r.ci[1]));
   const pad = (hi - lo) * 0.08 + 2, x0 = lo - pad, x1 = hi + pad;
   const X = (v) => L + ((v - x0) / (x1 - x0)) * (W - L - R);
-  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${META.questions[q].label} ratings` });
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${qmeta(q).label} ratings` });
   const ticks = niceTicks(x0, x1, 5);
   const g = s("g", { class: "grid" });
   ticks.forEach((t) => g.append(s("line", { x1: X(t), x2: X(t), y1: top - 4, y2: H - 28 })));
@@ -88,15 +90,19 @@ function rankChart(el, q) {
   rows.forEach((r, i) => {
     const y = top + i * rowH + rowH / 2, t = stype(r.system);
     if (t === "human") svg.append(s("rect", { class: "human-band", x: 0, y: y - rowH / 2, width: W, height: rowH, rx: 4 }));
+    if (lit(r.system)) svg.append(s("rect", { class: "polaris-band", x: 0, y: y - rowH / 2, width: W, height: rowH, rx: 4 }));
+    const first = i === 0 || rows[i - 1].group !== r.group;
+    if (first && i > 0) svg.append(s("line", { class: "group-sep", x1: 0, x2: W, y1: y - rowH / 2, y2: y - rowH / 2 }));
+    if (first) svg.append(s("text", { x: 6, y: y + 4, class: "group-lab" }, `Group ${r.group}`));
     const hit = s("rect", { class: "row-hit", x: 0, y: y - rowH / 2, width: W, height: rowH, rx: 4 });
     svg.append(hit);
-    svg.append(s("text", { x: L - 14, y: y + 4, "text-anchor": "end", class: "lab" + (t === "human" ? " human" : "") }, label(r.system)));
+    svg.append(s("text", { x: L - 14, y: y + 4, "text-anchor": "end", class: "lab" + (t === "human" || lit(r.system) ? " human" : "") }, label(r.system)));
     svg.append(s("line", { x1: X(r.ci[0]), x2: X(r.ci[1]), y1: y, y2: y, style: `stroke:${typeColor(t)}`, "stroke-width": 2 }));
     [r.ci[0], r.ci[1]].forEach((v) => svg.append(s("line", { x1: X(v), x2: X(v), y1: y - 4, y2: y + 4, style: `stroke:${typeColor(t)}`, "stroke-width": 1.5 })));
     svg.append(marker(t, X(r.rating), y, 5.5));
     svg.append(s("text", { x: W - 8, y: y + 4, "text-anchor": "end", class: "val", "font-weight": t === "human" ? 600 : 400 }, r.rating));
     hover(hit, () => `<b>${esc(label(r.system))}</b> (${TYPE_NAME[t]})<br>Rating ${r.rating} [${r.ci[0]}, ${r.ci[1]}]` +
-      (r.rank_ci ? `<br>Rank ${i + 1} (95% range ${r.rank_ci[0]}–${r.rank_ci[1]})` : "") +
+      `<br>Rating group ${r.group}` +
       (human && t !== "human" ? `<br>${r.rating >= human.rating ? "+" : ""}${r.rating - human.rating} vs human therapist` : ""));
   });
   if (human) svg.append(s("line", { x1: X(human.rating), x2: X(human.rating), y1: top - 4, y2: H - 28, stroke: "var(--muted)", "stroke-dasharray": "3 3" }));
@@ -107,17 +113,18 @@ function rankChart(el, q) {
   el.replaceChildren(svg);
 }
 function setupResults() {
-  const tabs = $("#qTabs"), qs = Object.keys(META.questions);
+  const tabs = $("#qTabs"), qs = [...Object.keys(META.pooled), ...Object.keys(META.questions)];
   const select = (q) => {
     tabs.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.q === q));
-    const m = META.questions[q];
+    const m = qmeta(q);
     $("#qDesc").innerHTML = `<b>${esc(m.label)}</b>: ${esc(m.short)}. ` +
-      (m.track === "content" ? "Content track, 9 systems × 215 instances." : "Delivery track, 11 conditions × 202 instances, wording fixed.");
+      (m.track === "content" ? "Content track: nine models and the therapist, 215 instances."
+        : "Delivery track: eleven model conditions and the therapist, 202 instances, wording fixed.");
     legendTypes($("#typeLegend"), m.track === "content" ? ["text", "s2s", "human"] : ["s2s", "tts", "human"]);
     rankChart($("#rankChart"), q);
   };
   qs.forEach((q) => tabs.append(h("button", { class: "tab", role: "tab", "data-q": q, onclick: () => select(q) },
-    h("span", { class: "track" }, META.questions[q].track), META.questions[q].label)));
+    h("span", { class: "track" }, qmeta(q).track), qmeta(q).label)));
   select(qs[0]);
   contextChart();
 }
@@ -199,7 +206,7 @@ function renderInstance(d) {
       ? h("p", {}, ...r.misc.map(([c, txt]) => h("span", { class: "utt", style: `background: var(--c-${fam(c)})`, title: META.codes[c] || c }, codeChip(c), txt, " ")))
       : h("p", {}, r.text);
     const types = new Set(r.misc.map((m) => m[0]));
-    return h("div", { class: "reply" + (t === "human" ? " human" : "") + (k === view.a || k === view.b ? " selected" : "") },
+    return h("div", { class: "reply" + (t === "human" ? " human" : "") + (lit(k) ? " polaris" : "") + (k === view.a || k === view.b ? " selected" : "") },
       h("span", { class: "typebar", style: `background:${typeColor(t)}` }),
       h("div", { class: "reply-head" }, h("b", {}, label(k)), h("span", { class: "meta" }, `${r.words} words, ${types.size} behaviour type${types.size === 1 ? "" : "s"}`)),
       body);
@@ -246,13 +253,13 @@ function setupListen() {
 function renderListen(d) {
   const groups = [
     ["Speech-to-speech (hear the client audio)", ["gpt_realtime_21", "gpt_live_1", "gemini38_live", "qwen3_omni", "minicpm_o"]],
-    ["Text-to-speech, line only", ["gpt4o_mini_tts", "gemini38_tts", "eleven_v4"]],
+    ["Text-to-speech, line only", ["eleven_v3", "gpt4o_mini_tts", "gemini38_tts", "eleven_v4"]],
     ["Text-to-speech, with the conversation as direction", ["gpt4o_mini_tts_ctx", "gemini38_tts_ctx"]],
   ];
   const card = (k) => {
     const m = META.systems[k];
     return h("div", { class: "player" }, h("span", { class: "typebar", style: `background:${typeColor(m.type)}` }),
-      h("b", {}, m.label), h("div", { class: "meta" }, `${m.org || ""}${m.voice ? ", voice " + m.voice : ""}`),
+      h("b", {}, m.label), h("div", { class: "meta" }, [m.org, m.voice && "voice " + m.voice].filter(Boolean).join(", ")),
       h("audio", { controls: true, preload: "none", src: d.audio[k] }));
   };
   const out = h("div", { class: "verdicts" });
@@ -446,16 +453,70 @@ function setupTone(T) {
   draw(T.examples[0]);
 }
 
+// ───────────────────────── latency ─────────────────────────
+const CLOCK = { client: "end of the client clip", request: "request sent", line: "line sent" };
+function latencyChart(el, P, rows) {
+  rows = [...rows].sort((a, b) => a.median - b.median);
+  const W = 760, L = 230, R = 150, rowH = 30, top = 28, H = top + rows.length * rowH + 34;
+  const lo = Math.min(...rows.map((r) => r.q1 ?? r.median), P.target), hi = Math.max(...rows.map((r) => r.q3 ?? r.median), P.target);
+  const l0 = Math.log(lo / 1.35), l1 = Math.log(hi * 1.35);
+  const X = (v) => L + ((Math.log(v) - l0) / (l1 - l0)) * (W - L - R);
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${P.tab}: median response time` });
+  const ticks = [0.1, 0.25, 0.5, 1, 2, 5, 10, 20].filter((t) => Math.log(t) >= l0 && Math.log(t) <= l1);
+  const g = s("g", { class: "grid" });
+  ticks.forEach((t) => g.append(s("line", { x1: X(t), x2: X(t), y1: top - 4, y2: H - 28 })));
+  svg.append(g);
+  svg.append(s("text", { x: W - 78, y: 14, "text-anchor": "end", class: "colhead" }, "Median"),
+    s("text", { x: W - 8, y: 14, "text-anchor": "end", class: "colhead" }, "Rating"));
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + rowH / 2, c = typeColor(r.type), polaris = r.system === "polaris6";
+    if (polaris) svg.append(s("rect", { class: "polaris-band", x: 0, y: y - rowH / 2, width: W, height: rowH, rx: 4 }));
+    const hit = s("rect", { class: "row-hit", x: 0, y: y - rowH / 2, width: W, height: rowH, rx: 4 });
+    svg.append(hit);
+    svg.append(s("text", { x: L - 14, y: y + 4, "text-anchor": "end", class: "lab" + (polaris ? " human" : "") }, r.label));
+    if (r.q1 != null) {
+      svg.append(s("line", { x1: X(r.q1), x2: X(r.q3), y1: y, y2: y, style: `stroke:${c}`, "stroke-width": 2 }));
+      [r.q1, r.q3].forEach((v) => svg.append(s("line", { x1: X(v), x2: X(v), y1: y - 4, y2: y + 4, style: `stroke:${c}`, "stroke-width": 1.5 })));
+    }
+    svg.append(marker(r.type, X(r.median), y, 5.5));
+    svg.append(s("text", { x: W - 78, y: y + 4, "text-anchor": "end", class: "val" }, `${r.median.toFixed(2)} s`));
+    svg.append(s("text", { x: W - 8, y: y + 4, "text-anchor": "end", class: "val" }, r.pooled));
+    hover(hit, () => `<b>${esc(r.label)}</b> (${TYPE_NAME[r.type]})<br>Median ${r.median.toFixed(3)} s` +
+      (r.q1 != null ? `<br>Middle half of calls: ${r.q1.toFixed(2)}–${r.q3.toFixed(2)} s<br>90th percentile ${r.p90.toFixed(2)} s, ${r.n} calls` : "") +
+      `<br>Clock starts: ${CLOCK[r.clock]}<br>Pooled ${P.track} rating ${r.pooled}` + (r.note ? `<br><span class="tip-note">${esc(r.note)}</span>` : ""));
+  });
+  svg.append(s("line", { x1: X(P.target), x2: X(P.target), y1: top - 4, y2: H - 28, stroke: "var(--muted)", "stroke-dasharray": "4 3" }));
+  svg.append(s("text", { x: X(P.target) + 5, y: top + 6, class: "axis-note" }, P.target_label));
+  const ax = s("g", { class: "axis" });
+  ticks.forEach((t) => ax.append(s("text", { x: X(t), y: H - 12, "text-anchor": "middle" }, t < 1 ? `${t * 1000} ms` : `${t} s`)));
+  ax.append(s("text", { x: (L + W - R) / 2, y: H + 4, "text-anchor": "middle" }, "Median seconds (log scale); bars span the middle half of calls"));
+  svg.append(ax);
+  el.replaceChildren(svg);
+}
+function setupLatency(LAT) {
+  const tabs = $("#latTabs");
+  const select = (id) => {
+    const P = LAT.panels.find((p) => p.id === id), rows = LAT.rows[id];
+    tabs.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.p === id));
+    $("#latDesc").textContent = P.desc;
+    legendTypes($("#latLegend"), [...new Set(rows.map((r) => r.type))]);
+    latencyChart($("#latChart"), P, rows);
+    $("#latFoot").textContent = LAT.rating_note;
+  };
+  LAT.panels.forEach((p) => tabs.append(h("button", { class: "tab", role: "tab", "data-p": p.id, onclick: () => select(p.id) }, p.tab)));
+  select(LAT.panels[0].id);
+}
+
 // ───────────────────────── boot ─────────────────────────
 $("#copyBib").addEventListener("click", async (e) => {
   try { await navigator.clipboard.writeText($("#bibtex").textContent); e.target.textContent = "Copied"; }
   catch (err) { e.target.textContent = "Select and copy above"; }
   setTimeout(() => { e.target.textContent = "Copy BibTeX"; }, 1800);
 });
-Promise.all(["meta", "rankings", "misc", "style", "instances_index", "delivery_examples", "client_tone"].map((n) => getJSON(`data/${n}.json`)))
-  .then(([meta, rank, misc, style, index, deliv, tone]) => {
+Promise.all(["meta", "rankings", "misc", "style", "instances_index", "delivery_examples", "client_tone", "latency"].map((n) => getJSON(`data/${n}.json`)))
+  .then(([meta, rank, misc, style, index, deliv, tone, lat]) => {
     META = meta; RANK = rank; MISC = misc; STYLE = style; INDEX = index; DELIV = deliv;
-    setupResults(); setupExplore(); setupListen(); setupTone(tone); behaviourCharts(); agreementChart();
+    setupResults(); setupExplore(); setupListen(); setupTone(tone); behaviourCharts(); setupLatency(lat); agreementChart();
   })
   .catch((err) => {
     document.querySelectorAll(".chart").forEach((c) => { c.innerHTML = '<p class="loading">Could not load the data. If you opened this file directly, serve the folder over HTTP (for example <code>python3 -m http.server</code>).</p>'; });

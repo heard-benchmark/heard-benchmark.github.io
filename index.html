@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HEARD: Evaluating What Voice Agents Say and How They Say It</title>
+<title>Heard: Is Empathy Audible? Benchmarking Spoken Empathy in Voice Agents</title>
 <meta name="description" content="HEARD is a benchmark for spoken empathy: what voice agents say to a client in a real motivational-interviewing session, and how they say it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,6 +21,7 @@
     <a href="#listen">Listen</a>
     <a href="#tone">Client tone</a>
     <a href="#behaviour">Behaviour</a>
+    <a href="#latency">Latency</a>
     <a href="#agreement">Human agreement</a>
     <a href="#cite">Cite</a>
   </nav>
@@ -31,7 +32,7 @@
 <!-- ───────────────────────── hero ───────────────────────── -->
 <section class="hero">
   <div class="wrap">
-    <h1>HEARD: Evaluating What Voice Agents Say and How They Say It</h1>
+    <h1>Heard: Is Empathy Audible? Benchmarking Spoken Empathy in Voice Agents</h1>
     <div class="buttons">
       <a class="btn disabled" aria-disabled="true" title="Available after review">Paper</a>
       <a class="btn disabled" aria-disabled="true" title="Available after review">Code</a>
@@ -61,7 +62,7 @@
       <div class="card tint-purple">
         <h3><span class="dot dot-delivery"></span>Delivery track</h3>
         <p>The words are fixed (the human therapist's line) and every system speaks them, so only <em>how it is said</em>
-          varies. TTS systems run with and without the conversation as context.</p>
+          varies. The two TTS backbones that accept delivery instructions run with and without the conversation as context.</p>
       </div>
       <div class="card tint-green">
         <h3><span class="dot dot-judge"></span>Two-stage judge</h3>
@@ -72,25 +73,34 @@
 
     <h3 class="sub">Key findings</h3>
     <div class="cards two findings">
+      <div class="card finding tint-amber wide">
+        <h3>Polaris 6 is the only system in the top two rating groups on both tracks</h3>
+        <p>Pooled over each track's questions, Polaris 6 and GPT-6 Astra share the top content group, and context-aware
+          Gemini TTS and the recorded therapist share the top delivery group, with Polaris 6 in the next. Of the systems
+          rated on both tracks, Polaris 6 is the only one in the top two groups of each.</p>
+      </div>
       <div class="card finding tint-blue">
-        <h3>Models out-explore the therapist but produce weaker spoken turns</h3>
-        <p>Every model rates above the therapist on understanding, and six of eight do on exploration. On turn-form the
-          ordering largely reverses: Gemini 3.8 Live ranks first, the therapist second and Claude Opus 5.5 last.</p>
+        <h3>Strong supportive content does not guarantee well-formed turns</h3>
+        <p>Every model rates above the therapist on understanding, and seven of nine do on exploration. On turn-form the
+          ordering largely reverses: Gemini 3.8 Live and the therapist share the top rating group, while Claude Opus 5.5
+          and GPT-Realtime-2.1 share the lowest.</p>
       </div>
       <div class="card finding tint-green">
-        <h3>Model replies pack in more behaviours and stock phrases</h3>
+        <h3>Models combine more counselling behaviours and rely on stock phrases</h3>
         <p>Therapist replies contain 1.5 distinct behaviour types on average, against 1.9–3.7 for models. “That makes
           sense” appears in up to 38% of a model's replies against under 1% of the therapist's.</p>
       </div>
       <div class="card finding tint-purple">
-        <h3>With wording fixed, context-aware TTS gives the best voice</h3>
-        <p>Context-aware Gemini TTS receives the highest model ratings on both delivery questions, within a point of the
-          recorded therapist. No speech-to-speech system reaches the top three on either question.</p>
+        <h3>Context-aware TTS approaches human vocal delivery</h3>
+        <p>With the words fixed, context-aware Gemini TTS receives the highest model ratings on both delivery questions and
+          shares the top rating group with the recorded therapist. No end-to-end speech-to-speech model reaches the top
+          three on either question.</p>
       </div>
       <div class="card finding tint-teal">
-        <h3>Speech-to-speech models barely respond to how the client sounds</h3>
-        <p>Re-voicing the client's turn calm and then extremely distressed, with identical words, changes neither delivery
-          (all 44 acoustic shifts |d<sub>z</sub>| ≤ 0.16) nor content: the judge finds no difference on any question.</p>
+        <h3>Speech-to-speech models exhibit limited adaptation to vocal distress</h3>
+        <p>When only the client's voice changes, from neutral to distressed, all 44 acoustic effects in four models'
+          delivery are small (|d<sub>z</sub>| ≤ 0.16) and none is significant after correction. None of the 16 content
+          comparisons detects a preference for replies in either condition.</p>
       </div>
     </div>
   </div>
@@ -102,7 +112,11 @@
     <h2>How do the systems compare with a human therapist?</h2>
     <p class="section-lede">Ratings on an Elo-style scale (1500 + 400 log<sub>10</sub> strength) from a graded Bradley–Terry fit over all
       pairwise comparisons; bars are 95% intervals from 2,000 bootstrap resamples over instances. A 100-point gap means the
-      higher system takes about 64% of the credit head-to-head.</p>
+      higher system takes about 64% of the credit head-to-head. The first two tabs pool each track's questions into one fit.
+      Letters mark rating groups, with Group A the highest: moving down the ranking, a new group starts at the first system
+      that the current group's highest-rated system outranks in at least 97.5% of resamples. Sharing a group means only that
+      this rule finds no clear gap, not that the ratings are equivalent. Polaris 6 is rated through its text model on content
+      and its voice on delivery.</p>
 
     <div class="tabs" role="tablist" id="qTabs"></div>
     <p class="q-desc" id="qDesc"></p>
@@ -149,23 +163,30 @@
 <section id="tone" class="section">
   <div class="wrap">
     <h2>Do speech-to-speech models respond to how the client sounds?</h2>
-    <p class="section-lede">S2S models hear the client's turn as audio, and both prompts ask them to listen to its tone. To test
-      whether they do, we re-voiced every client turn twice with <b>identical words</b>, once calm and neutral and once extremely
-      distressed, and re-ran four S2S models with only the client audio changed.</p>
+    <p class="section-lede">S2S models hear the client's final turn as audio, and both generation prompts ask them to attend to its
+      tone. To test whether changes in vocal expression affect their responses, we synthesised two versions of each client turn
+      with the <b>same words and voice identity</b>, one neutral and one extremely distressed, and re-ran four S2S models with
+      only the client audio changed. GPT-Live-1 was excluded after the pilot because it began speaking during the distressed
+      client's long pauses, illustrating a potential challenge for full-duplex turn-taking.</p>
     <div class="cards three">
       <div class="card tint-blue"><h3>The two client voices differ clearly</h3>
-        <p>Gemini 3.1 Pro judged the distressed clip more distressed in all 430 side-by-side rankings; it is slower, more paused
-          and about 4 semitones higher.</p></div>
-      <div class="card tint-purple"><h3>Delivery does not change</h3>
-        <p>Voicing the same therapist line, no model shifts its tempo, pitch, loudness or voice quality: all 44 changes are small
-          (|d<sub>z</sub>| ≤ 0.16) and none survives correction.</p></div>
-      <div class="card tint-green"><h3>Content barely changes</h3>
-        <p>The content judge finds no difference between a model's replies to the two clients on any question (16 of 16 tests
-          non-significant).</p></div>
+        <p>Gemini 3.1 Pro ranked the distressed clip as more distressed in all 430 paired rankings. Distressed clips were slower,
+          contained longer pauses and had a mean pitch about four semitones higher.</p></div>
+      <div class="card tint-purple"><h3>Little systematic adaptation in delivery</h3>
+        <p>When speaking the same reference line, all 44 model-by-feature effect sizes are small (|d<sub>z</sub>| ≤ 0.16), and
+          none is significant after correction, despite much larger acoustic differences between the client clips.</p></div>
+      <div class="card tint-green"><h3>Content shows a similar pattern</h3>
+        <p>None of the 16 sign tests detects a significant preference for replies generated in either condition. Behavioural
+          composition, length and stock-phrase use remain largely stable, although some measures change, including
+          GPT-Realtime-2.1's use of the MISC structure code (35% to 24%, significant after Holm correction).</p></div>
     </div>
+    <p class="hint">These findings concern systematic changes in the measured features, not invariance of individual replies. Both
+      client conditions are synthetic, with distressed clips about 1.55 times longer; we generate once per condition, and the
+      acoustic measures may miss local changes in emphasis or tone.</p>
 
     <h3 class="sub">Hear it</h3>
-    <p class="hint">Play the neutral and the distressed client, then read and hear what each model said back: its two replies stay close in wording and length.</p>
+    <p class="hint">Play the neutral and the distressed client, then read and hear what each model said back. In these examples, a
+      model's two replies stay close in wording and length.</p>
     <div class="picker"><select id="toneSelect" aria-label="Choose an example"></select></div>
     <div id="toneView"></div>
   </div>
@@ -202,8 +223,40 @@
   </div>
 </section>
 
+<!-- ───────────────────────── latency ───────────────────────── -->
+<section id="latency" class="section">
+  <div class="wrap">
+    <h2>How quickly do the systems respond?</h2>
+    <p class="section-lede">Response times on the rated instances, under the same prompts, models, voices and reasoning
+      effort that produced each system's ratings. Each panel uses one definition of response time, so times are compared only within
+      a panel. Across the speech systems, speed and rating do not move together: Qwen3-Omni-30B is the fastest on delivery
+      but has the lowest delivery rating.</p>
+
+    <div class="tabs" role="tablist" id="latTabs"></div>
+    <p class="q-desc" id="latDesc"></p>
+    <div class="legend" id="latLegend"></div>
+    <div class="chart" id="latChart" aria-live="polite"></div>
+    <p class="hint" id="latFoot"></p>
+
+    <div class="cards three lat-notes">
+      <div class="card"><h3>Reference targets</h3>
+        <p>HEART treats a median time to first token of about 500&nbsp;ms as a practical design target for a model in a
+          real-time voice pipeline, leaving room for speech recognition, synthesis and the network, and budgets about
+          1&nbsp;s to first audio. These are reference points, not universal cutoffs for end-to-end voice latency.</p></div>
+      <div class="card"><h3>How times were measured</h3>
+        <p>Speech-to-speech: the client's turn is streamed in real time, and the clock runs from its last sample to the
+          first audible 20&nbsp;ms of reply (at least −40&nbsp;dBFS). Text models: request sent to first visible token,
+          thinking included. TTS: line sent to first audible speech.</p></div>
+      <div class="card"><h3>Conditions</h3>
+        <p>API systems were timed in a single session on 26 November 2026 from one client on a home network. The open
+          models ran on local NVIDIA L40S GPUs with no network. Times describe these deployments on that date, not the
+          models in general.</p></div>
+    </div>
+  </div>
+</section>
+
 <!-- ───────────────────────── agreement ───────────────────────── -->
-<section id="agreement" class="section">
+<section id="agreement" class="section tint">
   <div class="wrap">
     <h2>Does the judge agree with people?</h2>
     <p class="section-lede">Two raters per track, each with psychology and counselling experience, scored the same 100 comparisons
@@ -215,11 +268,11 @@
 </section>
 
 <!-- ───────────────────────── citation ───────────────────────── -->
-<section id="cite" class="section tint">
+<section id="cite" class="section">
   <div class="wrap">
     <h2>Citation</h2>
     <pre class="bibtex" id="bibtex">@inproceedings{heard2026,
-  title     = {{HEARD}: Evaluating What Voice Agents Say and How They Say It},
+  title     = {{Heard}: Is Empathy Audible? Benchmarking Spoken Empathy in Voice Agents},
   author    = {Anonymous},
   booktitle = {Under review},
   year      = {2026}
