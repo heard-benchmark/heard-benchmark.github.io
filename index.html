@@ -228,15 +228,36 @@
   <div class="wrap">
     <h2>How quickly do the systems respond?</h2>
     <p class="section-lede">Response times on the rated instances, under the same prompts, models, voices and reasoning
-      effort that produced each system's ratings. Each panel uses one definition of response time, so times are compared only within
-      a panel. Across the speech systems, speed and rating do not move together: Qwen3-Omni-30B is the fastest on delivery
-      but has the lowest delivery rating.</p>
+      effort that produced each system's ratings. Each figure uses one definition of response time, so times are compared
+      only within a figure. Across the speech systems, speed and rating do not move together: Qwen3-Omni-30B is the fastest
+      on delivery but has the lowest delivery rating.</p>
 
-    <div class="tabs" role="tablist" id="latTabs"></div>
-    <p class="q-desc" id="latDesc"></p>
-    <div class="legend" id="latLegend"></div>
-    <div class="chart" id="latChart" aria-live="polite"></div>
-    <p class="hint" id="latFoot"></p>
+    <figure class="figure lat-fig">
+      <img src="assets/img/latency_s2s.png" width="1890" height="735" loading="lazy"
+        alt="Scatter plot of pooled content rating against median time from the end of the client's speech to the first audible reply, for the five speech-to-speech models, with a dashed 1 second target line and a dotted average-rating line at 1500.">
+      <figcaption>Content rating (pooled) against median time from the end of the client's speech to the first audible reply,
+        for speech-to-speech models. The dashed line is HEART's design target of about 1&nbsp;s to first audio, a reference
+        point rather than a perceptual cutoff; the dotted line is the average rating in the pooled fit (1500). Green marks
+        systems that are both within the target and above average. Log time axis.</figcaption>
+    </figure>
+
+    <figure class="figure lat-fig">
+      <img src="assets/img/latency_text.png" width="1890" height="735" loading="lazy"
+        alt="Scatter plot of pooled content rating against median time to first token for the four text models, with a dashed 500 millisecond target line and a dotted average-rating line at 1500.">
+      <figcaption>Content rating (pooled) against median time to first token for text models, a component latency that
+        excludes speech recognition and synthesis. The dashed line is HEART's 500&nbsp;ms design target; the dotted line is
+        the average rating (1500). Green marks systems that are both within the target and above average. Log time
+        axis.</figcaption>
+    </figure>
+
+    <figure class="figure lat-fig">
+      <img src="assets/img/latency_delivery.png" width="1890" height="990" loading="lazy"
+        alt="Scatter plot of pooled delivery rating against median time from the end of the input to first audible speech, for speech-to-speech and text-to-speech systems, with a dashed 1 second target line and a dotted average-rating line at 1500.">
+      <figcaption>Delivery rating (pooled) against median time from the end of the input (the client clip for
+        speech-to-speech models, the line for TTS) to first audible speech. The dashed line is the 1&nbsp;s target of the
+        first figure; TTS times cover synthesis only. The dotted line is the average rating (1500); green marks systems that
+        are both within the target and above average. Log time axis.</figcaption>
+    </figure>
 
     <div class="cards three lat-notes">
       <div class="card"><h3>Reference targets</h3>

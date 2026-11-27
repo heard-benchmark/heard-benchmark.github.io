@@ -9,16 +9,14 @@ JavaScript (no framework, no build step), served as-is by GitHub Pages.
 |---|---|
 | `index.html` | the page |
 | `assets/css/style.css`, `assets/js/app.js` | styles and the interactive charts, explorer and players |
-| `assets/img/overview.png` | the paper's overview figure |
-| `data/*.json` | rankings with 95% CIs and rating groups (per question and pooled per track), MISC code shares, length / opener / stock-phrase statistics, delivery and client-tone examples, response times (`latency.json`) |
+| `assets/img/overview.png`, `assets/img/latency_*.png` | the paper's overview figure and its three latency figures |
+| `data/*.json` | rankings with 95% CIs and rating groups (per question and pooled per track), MISC code shares, length / opener / stock-phrase statistics, delivery and client-tone examples |
 | `data/instances/<id>.json` | the 5 moments in the reply explorer: dialogue, every system's reply with MISC codes, and the judge's verdicts and reasoning (loaded on demand) |
 | `audio/<id>/<system>.mp3` | model renditions for the 5 delivery listening examples, plus the client-tone examples |
 | `tools/build_data.py` | rebuilds `data/` and `audio/` from the HEARD repository |
 
 No source audio is included: the client turns and the human therapist's recordings come from the
 original AnnoMI demonstration videos and are not redistributed. All audio on the page is model output.
-
-`data/latency.json` is written separately, from the latency study's final table.
 
 ## Preview locally
 

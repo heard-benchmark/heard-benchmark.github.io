@@ -252,10 +252,10 @@ h2 { font-size: clamp(30px, 4.6vw, 44px); font-weight: 800; letter-spacing: -.02
 .cards > .wide { grid-column: 1 / -1; }
 
 /* latency */
+.lat-fig { background: var(--surface); }
+.lat-fig img { width: 100%; height: auto; }
+.lat-fig figcaption { margin-top: 10px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
 .chart .polaris-band { fill: var(--tint-amber); }
-.chart .colhead { fill: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
-.chart .axis-note { fill: var(--muted); font-size: 11px; }
-.tooltip .tip-note { color: var(--muted); }
 .lat-notes { margin-top: 20px; }
 .lat-notes h3 { font-size: 15px; margin: 0 0 6px; }
 .lat-notes p { font-size: 14px; }

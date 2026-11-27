@@ -453,70 +453,16 @@ function setupTone(T) {
   draw(T.examples[0]);
 }
 
-// ───────────────────────── latency ─────────────────────────
-const CLOCK = { client: "end of the client clip", request: "request sent", line: "line sent" };
-function latencyChart(el, P, rows) {
-  rows = [...rows].sort((a, b) => a.median - b.median);
-  const W = 760, L = 230, R = 150, rowH = 30, top = 28, H = top + rows.length * rowH + 34;
-  const lo = Math.min(...rows.map((r) => r.q1 ?? r.median), P.target), hi = Math.max(...rows.map((r) => r.q3 ?? r.median), P.target);
-  const l0 = Math.log(lo / 1.35), l1 = Math.log(hi * 1.35);
-  const X = (v) => L + ((Math.log(v) - l0) / (l1 - l0)) * (W - L - R);
-  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${P.tab}: median response time` });
-  const ticks = [0.1, 0.25, 0.5, 1, 2, 5, 10, 20].filter((t) => Math.log(t) >= l0 && Math.log(t) <= l1);
-  const g = s("g", { class: "grid" });
-  ticks.forEach((t) => g.append(s("line", { x1: X(t), x2: X(t), y1: top - 4, y2: H - 28 })));
-  svg.append(g);
-  svg.append(s("text", { x: W - 78, y: 14, "text-anchor": "end", class: "colhead" }, "Median"),
-    s("text", { x: W - 8, y: 14, "text-anchor": "end", class: "colhead" }, "Rating"));
-  rows.forEach((r, i) => {
-    const y = top + i * rowH + rowH / 2, c = typeColor(r.type), polaris = r.system === "polaris6";
-    if (polaris) svg.append(s("rect", { class: "polaris-band", x: 0, y: y - rowH / 2, width: W, height: rowH, rx: 4 }));
-    const hit = s("rect", { class: "row-hit", x: 0, y: y - rowH / 2, width: W, height: rowH, rx: 4 });
-    svg.append(hit);
-    svg.append(s("text", { x: L - 14, y: y + 4, "text-anchor": "end", class: "lab" + (polaris ? " human" : "") }, r.label));
-    if (r.q1 != null) {
-      svg.append(s("line", { x1: X(r.q1), x2: X(r.q3), y1: y, y2: y, style: `stroke:${c}`, "stroke-width": 2 }));
-      [r.q1, r.q3].forEach((v) => svg.append(s("line", { x1: X(v), x2: X(v), y1: y - 4, y2: y + 4, style: `stroke:${c}`, "stroke-width": 1.5 })));
-    }
-    svg.append(marker(r.type, X(r.median), y, 5.5));
-    svg.append(s("text", { x: W - 78, y: y + 4, "text-anchor": "end", class: "val" }, `${r.median.toFixed(2)} s`));
-    svg.append(s("text", { x: W - 8, y: y + 4, "text-anchor": "end", class: "val" }, r.pooled));
-    hover(hit, () => `<b>${esc(r.label)}</b> (${TYPE_NAME[r.type]})<br>Median ${r.median.toFixed(3)} s` +
-      (r.q1 != null ? `<br>Middle half of calls: ${r.q1.toFixed(2)}–${r.q3.toFixed(2)} s<br>90th percentile ${r.p90.toFixed(2)} s, ${r.n} calls` : "") +
-      `<br>Clock starts: ${CLOCK[r.clock]}<br>Pooled ${P.track} rating ${r.pooled}` + (r.note ? `<br><span class="tip-note">${esc(r.note)}</span>` : ""));
-  });
-  svg.append(s("line", { x1: X(P.target), x2: X(P.target), y1: top - 4, y2: H - 28, stroke: "var(--muted)", "stroke-dasharray": "4 3" }));
-  svg.append(s("text", { x: X(P.target) + 5, y: top + 6, class: "axis-note" }, P.target_label));
-  const ax = s("g", { class: "axis" });
-  ticks.forEach((t) => ax.append(s("text", { x: X(t), y: H - 12, "text-anchor": "middle" }, t < 1 ? `${t * 1000} ms` : `${t} s`)));
-  ax.append(s("text", { x: (L + W - R) / 2, y: H + 4, "text-anchor": "middle" }, "Median seconds (log scale); bars span the middle half of calls"));
-  svg.append(ax);
-  el.replaceChildren(svg);
-}
-function setupLatency(LAT) {
-  const tabs = $("#latTabs");
-  const select = (id) => {
-    const P = LAT.panels.find((p) => p.id === id), rows = LAT.rows[id];
-    tabs.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", b.dataset.p === id));
-    $("#latDesc").textContent = P.desc;
-    legendTypes($("#latLegend"), [...new Set(rows.map((r) => r.type))]);
-    latencyChart($("#latChart"), P, rows);
-    $("#latFoot").textContent = LAT.rating_note;
-  };
-  LAT.panels.forEach((p) => tabs.append(h("button", { class: "tab", role: "tab", "data-p": p.id, onclick: () => select(p.id) }, p.tab)));
-  select(LAT.panels[0].id);
-}
-
 // ───────────────────────── boot ─────────────────────────
 $("#copyBib").addEventListener("click", async (e) => {
   try { await navigator.clipboard.writeText($("#bibtex").textContent); e.target.textContent = "Copied"; }
   catch (err) { e.target.textContent = "Select and copy above"; }
   setTimeout(() => { e.target.textContent = "Copy BibTeX"; }, 1800);
 });
-Promise.all(["meta", "rankings", "misc", "style", "instances_index", "delivery_examples", "client_tone", "latency"].map((n) => getJSON(`data/${n}.json`)))
-  .then(([meta, rank, misc, style, index, deliv, tone, lat]) => {
+Promise.all(["meta", "rankings", "misc", "style", "instances_index", "delivery_examples", "client_tone"].map((n) => getJSON(`data/${n}.json`)))
+  .then(([meta, rank, misc, style, index, deliv, tone]) => {
     META = meta; RANK = rank; MISC = misc; STYLE = style; INDEX = index; DELIV = deliv;
-    setupResults(); setupExplore(); setupListen(); setupTone(tone); behaviourCharts(); setupLatency(lat); agreementChart();
+    setupResults(); setupExplore(); setupListen(); setupTone(tone); behaviourCharts(); agreementChart();
   })
   .catch((err) => {
     document.querySelectorAll(".chart").forEach((c) => { c.innerHTML = '<p class="loading">Could not load the data. If you opened this file directly, serve the folder over HTTP (for example <code>python3 -m http.server</code>).</p>'; });
