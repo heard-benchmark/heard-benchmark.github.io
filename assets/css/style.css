@@ -264,3 +264,9 @@ h2 { font-size: clamp(30px, 4.6vw, 44px); font-weight: 800; letter-spacing: -.02
 .chart .group-sep { stroke: var(--line); }
 .chart .group-lab { fill: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
 .reply.polaris { border-color: #e9cf8f; background: var(--tint-amber); }
+
+/* Paper authors and affiliations */
+.authors { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 22px 0 10px; color: var(--ink-2); font-size: 17px; }
+.authors span { display: inline-block; }
+.authors sup, .affiliations sup { margin-left: 2px; color: var(--accent); font-size: .72em; }
+.affiliations { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 0 0 24px; color: var(--muted); font-size: 14px; }
