@@ -33,6 +33,18 @@
 <section class="hero">
   <div class="wrap">
     <h1>Heard: Is Empathy Audible? Benchmarking Spoken Empathy in Voice Agents</h1>
+    <div class="authors" aria-label="Authors">
+      <span>Apoorva Kulkarni<sup>1</sup></span>
+      <span>Dinesh Kumar Gnanasekaran<sup>2</sup></span>
+      <span>Yashish Siriwardena<sup>2</sup></span>
+      <span>Tanmay Laud<sup>2</sup></span>
+      <span>Shanil Puri<sup>2</sup></span>
+      <span>Ramani Duraiswami<sup>1</sup></span>
+      <span>Dinesh Manocha<sup>1</sup></span>
+      <span>Subhabrata Mukherjee<sup>2</sup></span>
+      <span>Kriti Aggarwal<sup>2</sup></span>
+    </div>
+    <p class="affiliations"><span><sup>1</sup> University of Maryland, College Park</span><span><sup>2</sup> Hippocratic AI</span></p>
     <div class="buttons">
       <a class="btn disabled" aria-disabled="true" title="Available after review">Paper</a>
       <a class="btn disabled" aria-disabled="true" title="Available after review">Code</a>
@@ -76,12 +88,12 @@
       <div class="card finding tint-amber wide">
         <h3>Polaris 6 is the only system in the top two rating groups on both tracks</h3>
         <p>Pooled over each track's questions, Polaris 6 and GPT-6 Astra share the top content group, and context-aware
-          Gemini TTS and the recorded therapist share the top delivery group, with Polaris 6 in the next. Of the systems
+          Gemini TTS and the recorded therapist share the top delivery group, with Polaris 6 TTS in the next. Of the systems
           rated on both tracks, Polaris 6 is the only one in the top two groups of each.</p>
       </div>
       <div class="card finding tint-blue">
         <h3>Strong supportive content does not guarantee well-formed turns</h3>
-        <p>Every model rates above the therapist on understanding, and seven of nine do on exploration. On turn-form the
+        <p>Every model rates above the therapist on understanding, and seven of nine do on exploration. On spoken-turn structure the
           ordering largely reverses: Gemini 3.8 Live and the therapist share the top rating group, while Claude Opus 5.5
           and GPT-Realtime-2.1 share the lowest.</p>
       </div>
@@ -116,12 +128,13 @@
       Letters mark rating groups, with Group A the highest: moving down the ranking, a new group starts at the first system
       that the current group's highest-rated system outranks in at least 97.5% of resamples. Sharing a group means only that
       this rule finds no clear gap, not that the ratings are equivalent. Polaris 6 is rated through its text model on content
-      and its voice on delivery.</p>
+      and Polaris 6 TTS on delivery.</p>
 
     <div class="tabs" role="tablist" id="qTabs"></div>
     <p class="q-desc" id="qDesc"></p>
     <div class="legend" id="typeLegend"></div>
     <div class="chart" id="rankChart" aria-live="polite"></div>
+    <p class="hint"><a href="assets/img/results.pdf">Download the paper’s six-panel results figure (PDF)</a>.</p>
 
 
     <h3 class="sub">Does giving TTS the conversation help?</h3>
@@ -151,7 +164,7 @@
   <div class="wrap">
     <h2>How do the voices differ when the words are the same?</h2>
     <p class="section-lede">In the delivery track every system speaks the human therapist's exact line, so any difference is delivery.
-      Choose a moment, play the renditions, and compare two of them with the judge.</p>
+      Choose a moment, listen to the original therapist and model renditions, and compare two of them with the judge.</p>
     <div class="picker">
       <select id="delSelect" aria-label="Choose a delivery example"></select>
     </div>
@@ -227,52 +240,25 @@
 <section id="latency" class="section">
   <div class="wrap">
     <h2>How quickly do the systems respond?</h2>
-    <p class="section-lede">Response times on the rated instances, under the same prompts, models, voices and reasoning
-      effort that produced each system's ratings. Each figure uses one definition of response time, so times are compared
-      only within a figure. Across the speech systems, speed and rating do not move together: Qwen3-Omni-30B is the fastest
-      on delivery but has the lowest delivery rating.</p>
-
+    <p class="section-lede">Response quality and response time measure different properties. The plots distinguish
+      speech-to-speech systems (circles) from text-only or text-to-speech systems (squares). The timing boundary differs
+      by system type, so these are not interchangeable end-to-end voice measurements.</p>
     <figure class="figure lat-fig">
-      <img src="assets/img/latency_s2s.png" width="1890" height="735" loading="lazy"
-        alt="Scatter plot of pooled content rating against median time from the end of the client's speech to the first audible reply, for the five speech-to-speech models, with a dashed 1 second target line and a dotted average-rating line at 1500.">
-      <figcaption>Content rating (pooled) against median time from the end of the client's speech to the first audible reply,
-        for speech-to-speech models. The dashed line is HEART's design target of about 1&nbsp;s to first audio, a reference
-        point rather than a perceptual cutoff; the dotted line is the average rating in the pooled fit (1500). Green marks
-        systems that are both within the target and above average. Log time axis.</figcaption>
+      <img src="assets/img/latency_content.png" width="2040" height="1185" loading="lazy"
+        alt="Pooled content ratings versus latency, with circles for speech-to-speech systems and squares for text-only models, a human therapist rating baseline and a 500 millisecond reference.">
+      <figcaption>Content: speech-to-speech times run from the end of client speech to first audible reply; text-model times
+        run from request to first token and exclude speech recognition and synthesis. The horizontal line is the human
+        therapist’s pooled rating. The 500 ms line is a reference, not a common end-to-end pass/fail threshold.</figcaption>
     </figure>
-
     <figure class="figure lat-fig">
-      <img src="assets/img/latency_text.png" width="1890" height="735" loading="lazy"
-        alt="Scatter plot of pooled content rating against median time to first token for the four text models, with a dashed 500 millisecond target line and a dotted average-rating line at 1500.">
-      <figcaption>Content rating (pooled) against median time to first token for text models, a component latency that
-        excludes speech recognition and synthesis. The dashed line is HEART's 500&nbsp;ms design target; the dotted line is
-        the average rating (1500). Green marks systems that are both within the target and above average. Log time
-        axis.</figcaption>
+      <img src="assets/img/latency_delivery.png" width="2040" height="1185" loading="lazy"
+        alt="Pooled delivery ratings versus latency, with circles for speech-to-speech and squares for text-to-speech systems; Polaris 6 TTS has no timing point.">
+      <figcaption>Delivery: speech-to-speech times run from the end of client speech to first audio; TTS times start when
+        the reference line is supplied. ElevenLabs v4 uses the paper’s external Artificial Analysis reference
+        (603 ms, seven-day mean, accessed 5 December 2026); the remaining displayed times are reported medians.
+        Polaris 6 TTS is omitted from this timing plot because no independent TTS latency is reported. Its quality ratings
+        remain in the results above. The horizontal line is the therapist’s rating; 500 ms is a visual reference.</figcaption>
     </figure>
-
-    <figure class="figure lat-fig">
-      <img src="assets/img/latency_delivery.png" width="1890" height="990" loading="lazy"
-        alt="Scatter plot of pooled delivery rating against median time from the end of the input to first audible speech, for speech-to-speech and text-to-speech systems, with a dashed 1 second target line and a dotted average-rating line at 1500.">
-      <figcaption>Delivery rating (pooled) against median time from the end of the input (the client clip for
-        speech-to-speech models, the line for TTS) to first audible speech. The dashed line is the 1&nbsp;s target of the
-        first figure; TTS times cover synthesis only. The dotted line is the average rating (1500); green marks systems that
-        are both within the target and above average. Log time axis.</figcaption>
-    </figure>
-
-    <div class="cards three lat-notes">
-      <div class="card"><h3>Reference targets</h3>
-        <p>HEART treats a median time to first token of about 500&nbsp;ms as a practical design target for a model in a
-          real-time voice pipeline, leaving room for speech recognition, synthesis and the network, and budgets about
-          1&nbsp;s to first audio. These are reference points, not universal cutoffs for end-to-end voice latency.</p></div>
-      <div class="card"><h3>How times were measured</h3>
-        <p>Speech-to-speech: the client's turn is streamed in real time, and the clock runs from its last sample to the
-          first audible 20&nbsp;ms of reply (at least −40&nbsp;dBFS). Text models: request sent to first visible token,
-          thinking included. TTS: line sent to first audible speech.</p></div>
-      <div class="card"><h3>Conditions</h3>
-        <p>API systems were timed in a single session on 26 November 2026 from one client on a home network. The open
-          models ran on local NVIDIA L40S GPUs with no network. Times describe these deployments on that date, not the
-          models in general.</p></div>
-    </div>
   </div>
 </section>
 
@@ -281,8 +267,9 @@
   <div class="wrap">
     <h2>Does the judge agree with people?</h2>
     <p class="section-lede">Two raters per track, each with psychology and counselling experience, scored the same 100 comparisons
-      sampled from the judge's run. Agreement is ordinal Gwet's AC2. Content agreement sits close to a second trained rater;
-      delivery is hard for humans and the judge alike.</p>
+      sampled from the judge's run. Agreement uses quadratically weighted Gwet’s AC2 on win/tie/loss outcomes. Content agreement is closer to
+      human–human agreement; delivery agreement is lower. A winner-versus-tie difference receives partial credit, so AC2
+      is not an accuracy score and should not be read as proof that a judge can distinguish systems.</p>
     <div class="legend" id="agreeLegend"></div>
     <div class="chart" id="agreeChart"></div>
   </div>
@@ -294,7 +281,7 @@
     <h2>Citation</h2>
     <pre class="bibtex" id="bibtex">@inproceedings{heard2026,
   title     = {{Heard}: Is Empathy Audible? Benchmarking Spoken Empathy in Voice Agents},
-  author    = {Anonymous},
+  author    = {Kulkarni, Apoorva and Gnanasekaran, Dinesh Kumar and Siriwardena, Yashish and Laud, Tanmay and Puri, Shanil and Duraiswami, Ramani and Manocha, Dinesh and Mukherjee, Subhabrata and Aggarwal, Kriti},
   booktitle = {Under review},
   year      = {2026}
 }</pre>

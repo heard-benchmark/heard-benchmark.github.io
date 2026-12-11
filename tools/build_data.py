@@ -3,9 +3,8 @@
     python tools/build_data.py            # reads ../HEARD and ../content_style_figures
 
 Writes data/*.json, data/instances/<id>.json (one per content instance, loaded on demand) and
-audio/<id>/<system>.mp3 for the delivery listening examples. Only releasable material is used:
-AnnoMI transcript text (public domain), model outputs, judge verdicts and summary statistics. No
-source audio (client turns, human therapist recordings) is copied.
+audio/<id>/<system>.mp3 for the delivery listening examples. Includes model outputs, judge verdicts, summary statistics and the selected original
+therapist reference recordings. Client source audio is not copied.
 """
 import collections
 import csv
@@ -52,7 +51,7 @@ SYSTEMS = {
     "gemini38_tts":       {"label": "Gemini 3.8 TTS", "type": "tts", "voice": "Kore", "org": "Google", "context": False},
     "gemini38_tts_ctx":   {"label": "Gemini 3.8 TTS (contextual)", "type": "tts", "voice": "Kore", "org": "Google", "context": True},
     "eleven_v4":          {"label": "ElevenLabs Eleven v4", "type": "tts", "voice": "Sarah", "org": "ElevenLabs", "context": False},
-    "eleven_v3":          {"label": "Polaris 6", "type": "tts", "voice": "Penelope", "context": False, "highlight": True},
+    "eleven_v3":          {"label": "Polaris 6 TTS", "type": "tts", "context": False, "highlight": True},
 }
 CONTENT_SYSTEMS = ["human", "gpt_realtime_21", "gpt_live_1", "gemini38_live", "qwen3_omni", "minicpm_o",
                    "gemini31pro_text", "gpt6_text", "claude_opus55_text", "polaris6"]
@@ -62,7 +61,7 @@ QUESTIONS = {
     "understanding": {"label": "Understanding", "track": "content", "short": "Shows it understood the client"},
     "exploration": {"label": "Exploration", "track": "content", "short": "Invites the client to say more"},
     "respect_for_the_seekers_lead": {"label": "Respect for lead", "track": "content", "short": "Leaves decisions with the client"},
-    "turn_form": {"label": "Turn-form", "track": "content", "short": "Works as one spoken turn"},
+    "turn_form": {"label": "Spoken-turn structure", "track": "content", "short": "Sounds spoken, not written"},
     "naturalness_of_delivery": {"label": "Naturalness", "track": "delivery", "short": "Human-sounding audio"},
     "text_voice_congruence": {"label": "Text-voice congruence", "track": "delivery", "short": "Tone fits the words"},
 }
@@ -223,8 +222,6 @@ def delivery_examples():
         e = inst[iid]
         audio = {}
         for s in DELIVERY_SYSTEMS:
-            if s == "human":
-                continue                       # source audio: not redistributed
             src = os.path.join(REPO, "delivery_track/responses", s, f"{iid}.wav")
             dst = os.path.join(AUDIO, iid, f"{s}.mp3")
             os.makedirs(os.path.dirname(dst), exist_ok=True)
