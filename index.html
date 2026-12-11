@@ -247,17 +247,17 @@
       <img src="assets/img/latency_content.png" width="2040" height="1185" loading="lazy"
         alt="Pooled content ratings versus latency, with circles for speech-to-speech systems and squares for text-only models, a human therapist rating baseline and a 500 millisecond reference.">
       <figcaption>Content: speech-to-speech times run from the end of client speech to first audible reply; text-model times
-        run from request to first token and exclude speech recognition and synthesis. The horizontal line is the human
+        run from request to first token and exclude speech recognition and synthesis, except Polaris 6, shown at its reported
+        400 ms time to first utterance. The horizontal line is the human
         therapist’s pooled rating. The 500 ms line is a reference, not a common end-to-end pass/fail threshold.</figcaption>
     </figure>
     <figure class="figure lat-fig">
       <img src="assets/img/latency_delivery.png" width="2040" height="1185" loading="lazy"
-        alt="Pooled delivery ratings versus latency, with circles for speech-to-speech and squares for text-to-speech systems; Polaris 6 TTS has no timing point.">
+        alt="Pooled delivery ratings versus latency, with circles for speech-to-speech and squares for text-to-speech systems; Polaris 6 TTS and ElevenLabs v4 are both shown at approximately 250 milliseconds.">
       <figcaption>Delivery: speech-to-speech times run from the end of client speech to first audio; TTS times start when
-        the reference line is supplied. ElevenLabs v4 uses the paper’s external Artificial Analysis reference
-        (603 ms, seven-day mean, accessed 5 December 2026); the remaining displayed times are reported medians.
-        Polaris 6 TTS is omitted from this timing plot because no independent TTS latency is reported. Its quality ratings
-        remain in the results above. The horizontal line is the therapist’s rating; 500 ms is a visual reference.</figcaption>
+        the reference line is supplied. Polaris 6 TTS and ElevenLabs v4 are each shown at approximately 250 ms to first audio,
+        based on the third-party evaluation reported by the authors. These approximate synthesis-only timings were not
+        obtained with the paper’s timing harness; other displayed times are reported experimental medians. The horizontal line is the therapist’s rating; 500 ms is a visual reference.</figcaption>
     </figure>
   </div>
 </section>
