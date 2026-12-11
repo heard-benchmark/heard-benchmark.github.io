@@ -242,7 +242,7 @@ function judgeBox(d) {
 }
 
 // ───────────────────────── listen ─────────────────────────
-const lview = { a: "gemini38_tts_ctx", b: "qwen3_omni" };
+const lview = { a: "human", b: "gemini38_tts_ctx" };
 function setupListen() {
   const sel = $("#delSelect");
   sel.replaceChildren(...DELIV.map((d) => h("option", { value: d.id }, `${cap(d.topic.split(";")[0])}: “${d.line.slice(0, 60)}${d.line.length > 60 ? "…" : ""}”`)));
@@ -252,6 +252,7 @@ function setupListen() {
 }
 function renderListen(d) {
   const groups = [
+    ["Human reference", ["human"]],
     ["Speech-to-speech (hear the client audio)", ["gpt_realtime_21", "gpt_live_1", "gemini38_live", "qwen3_omni", "minicpm_o"]],
     ["Text-to-speech, line only", ["eleven_v3", "gpt4o_mini_tts", "gemini38_tts", "eleven_v4"]],
     ["Text-to-speech, with the conversation as direction", ["gpt4o_mini_tts_ctx", "gemini38_tts_ctx"]],
@@ -259,7 +260,7 @@ function renderListen(d) {
   const card = (k) => {
     const m = META.systems[k];
     return h("div", { class: "player" }, h("span", { class: "typebar", style: `background:${typeColor(m.type)}` }),
-      h("b", {}, m.label), h("div", { class: "meta" }, [m.org, m.voice && "voice " + m.voice].filter(Boolean).join(", ")),
+      h("b", {}, m.label), h("div", { class: "meta" }, [m.org, m.type === "human" ? "Original therapist recording" : m.voice && "voice " + m.voice].filter(Boolean).join(", ")),
       h("audio", { controls: true, preload: "none", src: d.audio[k] }));
   };
   const out = h("div", { class: "verdicts" });
