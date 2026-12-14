@@ -15,8 +15,8 @@ JavaScript (no framework, no build step), served as-is by GitHub Pages.
 | `audio/<id>/<system>.mp3` | model renditions for the 5 delivery listening examples, plus the client-tone examples |
 | `tools/build_data.py` | rebuilds `data/` and `audio/` from the HEARD repository |
 
-No source audio is included: the client turns and the human therapist's recordings come from the
-original AnnoMI demonstration videos and are not redistributed. All audio on the page is model output.
+Delivery examples include the selected original therapist reference recordings alongside model renditions.
+Therapist recordings come from the AnnoMI demonstration videos; client source audio is not included.
 
 ## Preview locally
 
